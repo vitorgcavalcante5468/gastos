@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com; frame-src https://gastos-vitor-vitoria.firebaseapp.com; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://script.google.com https://script.googleusercontent.com; frame-src https://gastos-vitor-vitoria.firebaseapp.com; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Nossos Gastos</title>
 <meta name="description" content="Controle de gastos do Vitor e da Vitória.">
@@ -82,6 +82,8 @@
       <!-- LANÇAR -->
       <div class="aba on" id="a-lancar">
         <div class="editando" id="avisoEdit">✏️ Editando um gasto</div>
+        <button type="button" class="e-btn largo ler-comp" id="bLer" data-acao="ler-comprovante" data-haptic="leve" hidden>📷 Ler comprovante</button>
+        <input type="file" id="fFoto" accept="image/*" hidden>
         <div class="e-card form">
           <label for="fValor" class="sr">Valor</label>
           <input id="fValor" class="e-campo valor" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off">
@@ -107,6 +109,10 @@
               <div><label for="fParc">PARCELAS</label><select id="fParc" class="e-campo"></select></div>
             </div>
             <div class="parcInfo" id="infoParc"></div>
+          </div>
+          <div class="itens-nota" id="boxItens" hidden>
+            <div class="itens-topo"><b>🧾 Itens da nota</b><button type="button" class="link" data-acao="tirar-itens">remover</button></div>
+            <ul id="listaItens"></ul>
           </div>
           <label>CATEGORIA</label>
           <div class="chips" id="fCat"></div>

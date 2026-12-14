@@ -28,6 +28,8 @@ const CATEGORIAS = ['Mercado', 'Alimentação fora', 'Delivery', 'Combustível',
   'Contas fixas', 'Saúde', 'Lazer', 'Compras', 'Presentes', 'Educação', 'Outros'];
 const PAGAMENTOS = ['Pix', 'Crédito', 'Débito', 'Dinheiro', 'Boleto'];
 const PESSOAS = ['Vitor', 'Vitória', 'Os dois'];
+// Servidor que lê os comprovantes (Apps Script). Vazio = botão escondido.
+const LEITOR_URL = 'https://script.google.com/macros/s/AKfycbyLpIJUnAdeuqZtueca5f74KoItDyKfIR0_WlXon3IiFfRUOCrEbEfCEPgOkJghhIRrng/exec';
 
 const fb = initializeApp(firebaseConfig);
 const auth = getAuth(fb);
@@ -72,7 +74,7 @@ function mostraTela(id) { document.querySelectorAll('.tela').forEach((t) => t.cl
 const S = {
   user: null, nome: '', gastos: [], fixos: [], cards: [], pend: { gastos: false, fixos: false, cartoes: false },
   mesLista: mesAtual(), mesPainel: mesAtual(), filtroLista: 'Todos', filtroPainel: 'Todos',
-  editId: null, cat: null, quem: null, xedit: null, xcat: 'Contas fixas', xquem: 'Os dois',
+  editId: null, cat: null, quem: null, itens: [], xedit: null, xcat: 'Contas fixas', xquem: 'Os dois',
   locais: [], cartoes: [], sugs: {}, unsub: [], aba: 'lancar', carregado: { gastos: false, fixos: false, cartoes: false }
 };
 
@@ -163,7 +165,8 @@ function normGasto(g) {
   const n = Math.max(1, Number(g.parcelas) || 1);
   return { id: g.id, _pend: g._pend, data: String(g.data || ''), descricao: String(g.descricao || ''), local: String(g.local || ''),
     valor: Number(g.valor) || 0, categoria: String(g.categoria || 'Outros'), pagamento: String(g.pagamento || ''),
-    quem: String(g.quem || ''), _criadoPor: String(g.criadoPor || ''), parcelas: n, valorParcela: Number(g.valorParcela) || r2((Number(g.valor) || 0) / n), cartao: String(g.cartao || '') };
+    quem: String(g.quem || ''), _criadoPor: String(g.criadoPor || ''), parcelas: n, valorParcela: Number(g.valorParcela) || r2((Number(g.valor) || 0) / n), cartao: String(g.cartao || ''),
+    itens: Array.isArray(g.itens) ? g.itens.filter((i) => i && typeof i.n === 'string').slice(0, 80).map((i) => ({ n: i.n.slice(0, 60), v: Number(i.v) || 0 })) : [] };
 }
 
 let primeiraVez = true;
@@ -183,6 +186,7 @@ function montarUmaVez() {
   $('fParc').innerHTML = op;
   let od = ''; for (let d = 1; d <= 31; d++) od += '<option value="' + d + '">Dia ' + d + '</option>';
   $('xDia').innerHTML = od; $('cFech').innerHTML = '<option value="">—</option>' + od; $('cVenc').innerHTML = '<option value="">—</option>' + od;
+  $('bLer').hidden = !LEITOR_URL;
   M.barraNav($('nav'));
   M.puxarParaAtualizar(null, () => new Promise((r) => { renderTudo(true); setTimeout(r, 400); }));
 }
@@ -264,6 +268,7 @@ function limparForm() {
   S.editId = null; S.cat = null; S.quem = S.nome || null;
   $('fValor').value = ''; $('fDesc').value = ''; $('fLocal').value = ''; $('fData').value = hoje(); $('fPag').selectedIndex = 0;
   $('fCartao').value = ''; $('fParc').value = '1'; toggleCredito();
+  S.itens = []; renderItens();
   $('avisoEdit').classList.remove('on'); $('bExcluir').hidden = true; $('bCancelar').hidden = true;
   $('bSalvar').textContent = 'Salvar gasto'; renderChips();
 }
@@ -272,7 +277,7 @@ function editar(id) {
   S.editId = id; S.cat = g.categoria; S.quem = g.quem;
   $('fValor').value = g.valor.toFixed(2).replace('.', ','); $('fDesc').value = g.descricao; $('fLocal').value = g.local;
   $('fData').value = g.data; $('fPag').value = g.pagamento; $('fCartao').value = g.cartao; $('fParc').value = String(g.parcelas);
-  toggleCredito();
+  toggleCredito(); S.itens = g.itens.slice(); renderItens();
   $('avisoEdit').classList.add('on'); $('bExcluir').hidden = false; $('bCancelar').hidden = false;
   $('bSalvar').textContent = 'Salvar alterações'; renderChips(); irAba('lancar');
 }
@@ -285,6 +290,7 @@ function salvarGasto() {
     valor, categoria: S.cat, pagamento: $('fPag').value, quem: S.quem, parcelas,
     valorParcela: r2(valor / parcelas), cartao: credito ? canonico(S.cartoes, $('fCartao').value, 40) : ''
   };
+  if (S.itens.length) g.itens = S.itens.slice(0, 80).map((i) => ({ n: limpa(i.n, 60), v: r2(Number(i.v) || 0) }));
   if (!(valor > 0) || valor >= 1000000) { toast('Informe o valor', true); M.erro($('fValor')); return; }
   if (!g.descricao) { toast('Diga o que comprou', true); M.erro($('fDesc')); return; }
   if (!CATEGORIAS.includes(g.categoria)) { toast('Escolha a categoria', true); M.erro($('fCat')); return; }
@@ -308,12 +314,95 @@ function excluirGasto() {
   toast('Gasto excluído'); limparForm();
 }
 
+/* ================= LEITOR DE COMPROVANTE ================= */
+function renderItens() {
+  const box = $('boxItens'); box.hidden = !S.itens.length;
+  $('listaItens').innerHTML = S.itens.map((i) => '<li><span>' + esc(i.n) + '</span><span>' + BRL(Number(i.v) || 0) + '</span></li>').join('');
+}
+function carregarImagem(file) {
+  return new Promise((ok, falha) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); ok(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); falha(new Error('imagem')); };
+    img.src = url;
+  });
+}
+function desenhar(img, max) {
+  const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.drawImage(img, 0, 0, c.width, c.height); return { c, ctx };
+}
+let jsqrPromessa = null;
+function carregarJsQR() {
+  if (window.jsQR) return Promise.resolve(window.jsQR);
+  if (!jsqrPromessa) jsqrPromessa = new Promise((ok) => {
+    const s = document.createElement('script'); s.src = 'jsqr.js'; s.onload = () => ok(window.jsQR || null); s.onerror = () => ok(null);
+    document.head.appendChild(s);
+  });
+  return jsqrPromessa;
+}
+// Procura o QR Code da NFC-e na foto. Só aceita endereço oficial (.gov.br).
+async function acharQR(img) {
+  const ler = await carregarJsQR(); if (!ler) return '';
+  for (const tam of [1000, 1600, 700]) {
+    try {
+      const { c, ctx } = desenhar(img, tam); const d = ctx.getImageData(0, 0, c.width, c.height);
+      const r = ler(d.data, c.width, c.height, { inversionAttempts: 'dontInvert' });
+      if (r && /^https?:\/\/[a-z0-9.-]+\.gov\.br([/?]|$)/i.test(r.data.trim())) return r.data.trim().slice(0, 1000);
+    } catch (e) { /* tenta o próximo tamanho */ }
+  }
+  return '';
+}
+async function lerComprovante(file) {
+  if (!file || !LEITOR_URL) return;
+  if (!navigator.onLine) { toast('Precisa de internet para ler o comprovante', true); return; }
+  const b = $('bLer'), txtBotao = b.textContent;
+  b.classList.add('lendo'); b.textContent = 'Lendo comprovante'; b.setAttribute('aria-busy', 'true');
+  try {
+    const img = await carregarImagem(file);
+    const qr = await acharQR(img);
+    const { c } = desenhar(img, 1600);
+    const imagem = c.toDataURL('image/jpeg', 0.82).split(',')[1];
+    const token = await auth.currentUser.getIdToken();
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 60000);
+    const resp = await fetch(LEITOR_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ token, imagem, qr }), signal: ctrl.signal, redirect: 'follow' });
+    clearTimeout(t);
+    const j = await resp.json();
+    if (!j.ok) { toast(j.erro || 'Não consegui ler', true); M.erro(b); return; }
+    preencherLido(j.dados);
+  } catch (e) {
+    console.error(e); toast(e.name === 'AbortError' ? 'Demorou demais. Tente de novo.' : 'Não consegui ler agora. Tente de novo.', true); M.erro(b);
+  } finally { b.classList.remove('lendo'); b.textContent = txtBotao; b.removeAttribute('aria-busy'); }
+}
+function preencherLido(d) {
+  if (!d || !d.valor) { toast('Não achei o valor. Tire outra foto, mais de perto e com luz.', true); return; }
+  if (!S.editId) limparForm();
+  $('fValor').value = d.valor.toFixed(2).replace('.', ',');
+  if (d.descricao) $('fDesc').value = d.descricao;
+  if (d.local) $('fLocal').value = canonico(S.locais, d.local, 80);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d.data) && d.data <= hoje()) $('fData').value = d.data;
+  if (PAGAMENTOS.includes(d.pagamento)) $('fPag').value = d.pagamento;
+  if (d.pagamento === 'Crédito') {
+    const cards = S.cards.filter((x) => x.nome);
+    if (!$('fCartao').value && cards.length === 1) $('fCartao').value = cards[0].nome;
+    $('fParc').value = String(Math.max(1, Math.min(24, d.parcelas || 1)));
+  }
+  if (CATEGORIAS.includes(d.categoria)) S.cat = d.categoria;
+  S.itens = (d.itens || []).slice(0, 80); renderItens();
+  toggleCredito(); renderChips();
+  const form = document.querySelector('#a-lancar .form'); form.classList.remove('lido'); void form.offsetWidth; form.classList.add('lido');
+  window.scrollTo({ top: 0, behavior: M.reduced ? 'auto' : 'smooth' });
+  M.haptic('sucesso');
+  toast((d.fonte === 'nfce' ? 'Nota fiscal lida ✓' : 'Comprovante lido ✓') + ' Confira e toque em Salvar');
+}
+
 /* ================= LISTAS ================= */
 function itemHtml(g) {
   const extra = [g.local, g.categoria, g.cartao ? g.pagamento + ' ' + g.cartao : g.pagamento].filter(Boolean).join(' · ');
   return '<button type="button" class="item" data-edita="' + esc(g.id) + '" data-id="' + esc(g.id) + '"><div><div class="d">' + esc(g.descricao) +
     (g._pend ? '<span class="pend">⏳</span>' : '') + '</div><div class="s">' + esc(extra) +
-    (g.parcelas > 1 ? ' · <span class="parc">' + g.parcelas + 'x de ' + BRL(g.valorParcela) + '</span>' : '') + '</div>' + tag(g.quem) +
+    (g.parcelas > 1 ? ' · <span class="parc">' + g.parcelas + 'x de ' + BRL(g.valorParcela) + '</span>' : '') + (g.itens.length ? ' · 🧾 ' + g.itens.length + (g.itens.length > 1 ? ' itens' : ' item') : '') + '</div>' + tag(g.quem) +
     '</div><div class="v">' + BRL(g.valor) + '</div></button>';
 }
 const ordenados = () => S.gastos.slice().sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : 0));
@@ -621,6 +710,8 @@ document.addEventListener('click', (e) => {
     case 'mais': M.openSheet('#folhaMais'); break;
     case 'exportar': exportar(); break;
     case 'salvar-gasto': salvarGasto(); break;
+    case 'ler-comprovante': $('fFoto').value = ''; $('fFoto').click(); break;
+    case 'tirar-itens': S.itens = []; renderItens(); break;
     case 'excluir-gasto': excluirGasto(); break;
     case 'limpar-gasto': limparForm(); break;
     case 'salvar-fixo': salvarFixo(); break;
@@ -649,6 +740,7 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'fPag') toggleCredito();
   if (e.target.id === 'fParc' || e.target.id === 'fData') atualizaParcela();
   if (e.target.id === 'xPag') toggleCredFixo();
+  if (e.target.id === 'fFoto') lerComprovante(e.target.files && e.target.files[0]);
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && ['lEmail', 'lSenha', 'lSenha2'].includes(e.target.id)) fazerLogin();

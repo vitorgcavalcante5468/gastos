@@ -157,3 +157,20 @@ h3 { margin: 0 0 6px; font-family: "Anton", Impact, sans-serif; font-weight: 400
 @media (prefers-reduced-motion: reduce) {
   .aba.on, .logo-anim, .bar .b i, .sugbox.on, .sync.pendente { animation: none !important; }
 }
+
+/* ---- leitor de comprovante ---- */
+.ler-comp { margin: 0 0 14px; background: var(--e-destaque, #00d1ff); color: #111; }
+.ler-comp.lendo { pointer-events: none; opacity: .75; }
+.ler-comp.lendo::after { content: ''; display: inline-block; width: 14px; height: 14px; margin-left: 10px; vertical-align: -2px;
+  border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: girar .7s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ler-comp.lendo::after { animation: none; } }
+.itens-nota { margin: 14px 0 4px; padding: 10px 12px; border: 2px solid #111; border-radius: 12px; background: #fff8d6; }
+.itens-topo { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+.itens-nota ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: 220px; overflow: auto; font-size: 13px; }
+.itens-nota li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-top: 1px dashed rgba(0,0,0,.2); }
+.itens-nota li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link { background: none; border: 0; padding: 4px; color: inherit; text-decoration: underline; font: inherit; cursor: pointer; }
+.lido { animation: lido 1.2s ease-out; }
+@keyframes lido { 0% { box-shadow: 0 0 0 0 rgba(0,209,255,.9); } 100% { box-shadow: 0 0 0 14px rgba(0,209,255,0); } }
+@media (prefers-reduced-motion: reduce) { .lido { animation: none; } }

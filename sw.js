@@ -1,5 +1,5 @@
 /* Service worker: deixa o app abrir sem internet. Os dados ficam no cache do próprio Firebase. */
-const VERSAO = 'gastos-v3';
+const VERSAO = 'gastos-v5';
 const ARQUIVOS = ['./', 'index.html', 'app.css', 'app.js', 'motion.css', 'motion.js', 'estilos.css', 'manifest.webmanifest',
   'favicon.png', 'apple-touch-icon.png', 'icone-192.png', 'icone-512.png', 'privacidade.html'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(ARQUIVOS)).then(() => self.skipWaiting())); });
