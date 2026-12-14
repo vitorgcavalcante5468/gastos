@@ -1,0 +1,81 @@
+/* ---------- Base comum (usa os tokens) ---------- */
+[data-estilo] {
+  --e-principal: var(--cor-principal, var(--e-principal-estilo));
+  --e-sobre-principal: var(--texto-sobre-principal, var(--e-sobre-estilo));
+  color: var(--e-texto);
+  background-color: var(--e-fundo);
+  background-image: var(--e-fundo-img, none);
+  font-family: var(--e-fonte-texto);
+}
+html[data-estilo] { min-height: 100%; }   /* degradê do fundo não se repete em tela curta */
+html[data-estilo] body, [data-estilo]:not(html) { font-size: var(--e-tam-texto, 15px); }  /* no body: não mexe no rem nem na letra que o usuário escolheu */
+[data-estilo] :is(.e-titulo, h1, h2, h3) {
+  font-family: var(--e-fonte-titulo); font-weight: var(--e-peso-titulo, 700);
+  text-transform: var(--e-caixa, none); letter-spacing: var(--e-letras, normal);
+  text-shadow: var(--e-brilho-titulo, none);
+}
+[data-estilo] .e-suave { color: var(--e-suave); }
+[data-estilo] .e-num { font-family: var(--e-fonte-num, var(--e-fonte-titulo)); color: var(--e-cor-num, var(--e-texto)); text-shadow: var(--e-brilho-titulo, none); }
+[data-estilo] .e-card {
+  background: var(--e-superficie); border: var(--e-borda); border-radius: var(--e-raio);
+  box-shadow: var(--e-sombra);
+  -webkit-backdrop-filter: var(--e-vidro, none); backdrop-filter: var(--e-vidro, none);
+}
+[data-estilo] .e-card:not(.m-modal, .m-sheet, .m-conquista-card) { transform: var(--e-fim, none); }
+[data-estilo] .e-btn {
+  background: var(--e-principal); color: var(--e-sobre-principal);
+  border: var(--e-borda-btn, var(--e-borda)); border-radius: var(--e-raio-btn, var(--e-raio));
+  box-shadow: var(--e-sombra-btn, var(--e-sombra));
+  font-family: var(--e-fonte-btn, var(--e-fonte-titulo)); font-weight: var(--e-peso-btn, 700);
+  text-transform: var(--e-caixa-btn, none); letter-spacing: var(--e-letras-btn, normal);
+  min-height: 48px; padding: 0 20px; cursor: pointer;
+  transition: transform var(--m-instant) var(--e-curva, var(--m-ease-out)),
+              box-shadow var(--m-fast) var(--e-curva, var(--m-ease-out)),
+              filter var(--m-fast) var(--m-ease-out);
+}
+[data-estilo] .e-btn:active { transform: var(--e-aperto, scale(.96)); box-shadow: var(--e-sombra-aperto, var(--e-sombra-btn, var(--e-sombra))); }
+[data-estilo] .e-chip {
+  display: inline-flex; align-items: center; padding: 3px 10px; font-size: 12px; font-weight: 700;
+  background: var(--m-accent); color: var(--m-accent-texto);
+  border-radius: var(--e-raio-chip, 999px); border: var(--e-borda-chip, 0);
+}
+[data-estilo] .e-campo {
+  background: var(--e-campo, var(--e-superficie)); color: var(--e-texto);
+  border: var(--e-borda); border-radius: var(--e-raio-btn, var(--e-raio));
+  box-shadow: var(--e-sombra-campo, none); font: inherit; font-size: 16px; min-height: 48px; padding: 0 14px;
+}
+[data-estilo] .e-nav {
+  background: var(--e-nav, var(--e-superficie)); border: var(--e-borda); border-radius: var(--e-raio-nav, 22px);
+  box-shadow: var(--e-sombra); -webkit-backdrop-filter: var(--e-vidro, none); backdrop-filter: var(--e-vidro, none);
+}
+[data-estilo] .e-nav :is(button, a) { color: var(--e-suave); }
+[data-estilo] .e-nav :is(.on, [aria-current="page"]) { color: var(--e-texto); background: rgba(127,127,127,.2); background: var(--e-nav-ativo, color-mix(in srgb, var(--e-principal) 18%, transparent)); border-radius: var(--e-raio-btn, var(--e-raio)); }
+
+/* Entrada de lista no jeito do estilo (substitui o translateY(10px) padrão do motion.css) */
+[data-estilo] [data-stagger] > * {
+  transform: var(--e-de, translateY(10px)); filter: var(--e-de-filtro, none);
+  transition: opacity var(--m-base) var(--e-curva, var(--m-ease-out)),
+              transform var(--m-base) var(--e-curva, var(--m-ease-out)),
+              filter var(--m-base) var(--e-curva, var(--m-ease-out));
+  transition-delay: calc(var(--i, 0) * var(--m-stagger));
+}
+[data-estilo] [data-stagger].m-in > * { transform: var(--e-fim, none); filter: none; }
+/* o aperto precisa vencer a regra de entrada acima (itens tocáveis dentro de listas) */
+[data-estilo] [data-stagger] > :is(.e-btn, .e-card, button, .btn, .m-press, [role="button"]):active { transform: var(--e-aperto, scale(.96)); }
+
+/* =====================================================================
+   2. MAXIMALISMO — site/marketing e app com cuidado · cor, padrão, exagero
+   ===================================================================== */
+[data-estilo="maximalismo"] {
+  --e-fundo: #ff3d7f; --e-fundo-img: radial-gradient(circle at 20% 15%, #ffe600 0 12%, transparent 13%), radial-gradient(circle at 85% 70%, #00d1ff 0 15%, transparent 16%), repeating-linear-gradient(45deg, rgba(0,0,0,.07) 0 8px, transparent 8px 16px);
+  --e-superficie: #ffe600; --e-texto: #111; --e-suave: #3a2a00;
+  --e-principal-estilo: #2d1bff; --e-sobre-estilo: #fff; --m-accent: #00d1ff; --m-accent-texto: #111;
+  --e-borda: 3px solid #111; --e-raio: 18px; --e-sombra: 6px 6px 0 #111;
+  --e-fonte-titulo: "Anton", Impact, sans-serif; --e-fonte-texto: "Space Grotesk", system-ui, sans-serif; --e-peso-titulo: 400; --e-caixa: uppercase;
+  --m-base: 300ms; --m-slow: 460ms; --m-stagger: 70ms;
+  --m-spring: cubic-bezier(.3, 2, .5, 1);
+  --e-curva: cubic-bezier(.3, 1.8, .5, 1); --e-de: scale(.6) rotate(-8deg); --e-aperto: scale(.9) rotate(-2deg);
+}
+[data-estilo="maximalismo"] .e-card:nth-child(even) { --e-fim: rotate(1.2deg); background: #fff; }
+[data-estilo="maximalismo"] .e-card:nth-child(3n) { background: #b8ff3d; }
+

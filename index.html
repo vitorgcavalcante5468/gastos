@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-estilo="maximalismo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com; frame-src https://gastos-vitor-vitoria.firebaseapp.com; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Nossos Gastos</title>
+<meta name="description" content="Controle de gastos do Vitor e da Vitória.">
+<meta name="theme-color" content="#ff3d7f">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Nossos Gastos">
+<meta property="og:description" content="Controle de gastos do Vitor e da Vitória.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://vitorgcavalcante5468.github.io/gastos/previa.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gastos">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="m-app" id="app">
+
+  <!-- ============ CARREGANDO ============ -->
+  <section class="tela on" id="t-carregando">
+    <div class="centro"><div class="logo-anim">R$</div><p class="e-suave">Carregando…</p></div>
+  </section>
+
+  <!-- ============ LOGIN ============ -->
+  <section class="tela" id="t-login">
+    <div class="login-wrap">
+      <h1 class="e-titulo marca">Nossos<br>Gastos</h1>
+      <div class="e-card painel-login">
+        <div class="abas-login" role="tablist">
+          <button type="button" class="on" data-acao="modo-login" data-modo="entrar" role="tab">Entrar</button>
+          <button type="button" data-acao="modo-login" data-modo="criar" role="tab">Primeiro acesso</button>
+        </div>
+        <label for="lEmail">E-MAIL</label>
+        <input id="lEmail" class="e-campo" type="email" autocomplete="username" inputmode="email" placeholder="seu@gmail.com">
+        <label for="lSenha">SENHA</label>
+        <input id="lSenha" class="e-campo" type="password" autocomplete="current-password" placeholder="mínimo 8 caracteres">
+        <div id="boxSenha2" hidden>
+          <label for="lSenha2">REPITA A SENHA</label>
+          <input id="lSenha2" class="e-campo" type="password" autocomplete="new-password">
+        </div>
+        <p class="msg-login" id="lMsg" role="alert"></p>
+        <button type="button" class="e-btn largo" id="lBtn" data-acao="login">Entrar</button>
+        <button type="button" class="link" data-acao="esqueci">Esqueci a senha</button>
+      </div>
+      <p class="rodape-login"><a href="privacidade.html">Privacidade</a></p>
+    </div>
+  </section>
+
+  <!-- ============ VERIFICAR E-MAIL ============ -->
+  <section class="tela" id="t-verificar">
+    <div class="login-wrap">
+      <h1 class="e-titulo marca">Confirme<br>seu e-mail</h1>
+      <div class="e-card painel-login">
+        <p>Mandamos um link para <b id="vEmail"></b>. Abra o e-mail (olhe também o spam), toque no link e depois volte aqui.</p>
+        <button type="button" class="e-btn largo" data-acao="ja-confirmei">Já confirmei</button>
+        <button type="button" class="link" data-acao="reenviar">Reenviar o e-mail</button>
+        <button type="button" class="link" data-acao="sair">Usar outra conta</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ APP ============ -->
+  <section class="tela" id="t-app">
+    <header class="topo">
+      <h1 class="e-titulo">Nossos gastos</h1>
+      <div class="topo-dir">
+        <span class="sync" id="sync" title="Sincronização"></span>
+        <button type="button" class="btn-ico" data-acao="mais" aria-label="Mais opções">☰</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- LANÇAR -->
+      <div class="aba on" id="a-lancar">
+        <div class="editando" id="avisoEdit">✏️ Editando um gasto</div>
+        <div class="e-card form">
+          <label for="fValor" class="sr">Valor</label>
+          <input id="fValor" class="e-campo valor" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off">
+          <label for="fDesc">O QUE COMPROU</label>
+          <input id="fDesc" class="e-campo" maxlength="120" placeholder="Ex.: compras do mês" autocomplete="off">
+          <label for="fLocal">ONDE</label>
+          <div class="sug">
+            <input id="fLocal" class="e-campo" maxlength="80" placeholder="Ex.: Atacadão" autocomplete="off" autocorrect="off" data-sug="local">
+            <div class="sugbox" id="sug-local"></div>
+          </div>
+          <div class="row2">
+            <div><label for="fData">DATA</label><input id="fData" class="e-campo" type="date"></div>
+            <div><label for="fPag">PAGAMENTO</label><select id="fPag" class="e-campo"></select></div>
+          </div>
+          <div id="boxCredito" hidden>
+            <div class="row2">
+              <div><label for="fCartao">CARTÃO</label>
+                <div class="sug">
+                  <input id="fCartao" class="e-campo" maxlength="40" placeholder="Ex.: Nubank" autocomplete="off" autocorrect="off" data-sug="cartao">
+                  <div class="sugbox" id="sug-cartao"></div>
+                </div>
+              </div>
+              <div><label for="fParc">PARCELAS</label><select id="fParc" class="e-campo"></select></div>
+            </div>
+            <div class="parcInfo" id="infoParc"></div>
+          </div>
+          <label>CATEGORIA</label>
+          <div class="chips" id="fCat"></div>
+          <label>QUEM GASTOU</label>
+          <div class="seg" id="fQuem"></div>
+        </div>
+        <div class="acoes-form">
+          <button type="button" class="e-btn largo" id="bSalvar" data-acao="salvar-gasto" data-haptic="medio">Salvar gasto</button>
+          <button type="button" class="btn-sec largo" id="bExcluir" data-acao="excluir-gasto" hidden>Excluir este gasto</button>
+          <button type="button" class="btn-sec largo" id="bCancelar" data-acao="limpar-gasto" hidden>Cancelar edição</button>
+        </div>
+        <h2 class="secao">Últimos lançamentos</h2>
+        <div id="ultimos" class="lista" data-stagger></div>
+      </div>
+
+      <!-- GASTOS -->
+      <div class="aba" id="a-lista">
+        <div class="mes">
+          <button type="button" class="btn-ico" data-acao="mes" data-qual="lista" data-d="-1" aria-label="Mês anterior">‹</button>
+          <b id="lMes"></b>
+          <button type="button" class="btn-ico" data-acao="mes" data-qual="lista" data-d="1" aria-label="Próximo mês">›</button>
+        </div>
+        <input id="lBusca" class="e-campo busca" placeholder="Buscar por descrição ou local" aria-label="Buscar">
+        <div class="chips" id="lQuem"></div>
+        <p class="e-suave total-lista" id="lTotal"></p>
+        <div id="lItens" class="lista" data-stagger></div>
+      </div>
+
+      <!-- FIXOS -->
+      <div class="aba" id="a-fixos">
+        <div class="e-card destaque"><div class="rot">Fixos por mês</div><div class="big e-num" id="xTotal">R$ 0,00</div><div class="e-suave" id="xQtd"></div></div>
+        <div class="editando" id="xAviso">✏️ Editando um fixo</div>
+        <div class="e-card form">
+          <h3 id="xTitulo">Nova assinatura ou conta fixa</h3>
+          <label for="xNome">NOME</label>
+          <input id="xNome" class="e-campo" maxlength="60" placeholder="Ex.: Netflix, aluguel, internet" autocomplete="off">
+          <div class="row2">
+            <div><label for="xValor">VALOR POR MÊS</label><input id="xValor" class="e-campo" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off"></div>
+            <div><label for="xDia">DIA DA COBRANÇA</label><select id="xDia" class="e-campo"></select></div>
+          </div>
+          <div class="row2">
+            <div><label for="xPag">PAGAMENTO</label><select id="xPag" class="e-campo"></select></div>
+            <div><label for="xInicio">COMEÇA EM</label><input id="xInicio" class="e-campo" type="month"></div>
+          </div>
+          <div id="xBoxCred" hidden>
+            <label for="xCartao">CARTÃO</label>
+            <div class="sug">
+              <input id="xCartao" class="e-campo" maxlength="40" placeholder="Ex.: Nubank" autocomplete="off" autocorrect="off" data-sug="cartaoF">
+              <div class="sugbox" id="sug-cartaoF"></div>
+            </div>
+          </div>
+          <label>CATEGORIA</label>
+          <div class="chips" id="xCat"></div>
+          <label>DE QUEM É</label>
+          <div class="seg" id="xQuem"></div>
+          <p class="e-suave nota" id="xNota" hidden>Mudou o valor? O novo vale a partir deste mês; os meses anteriores ficam com o valor antigo.</p>
+          <button type="button" class="e-btn largo" id="xSalvar" data-acao="salvar-fixo">Salvar fixo</button>
+          <button type="button" class="btn-sec largo perigo" id="xEncerrar" data-acao="encerrar-fixo" hidden>Cancelar assinatura (para no mês que vem)</button>
+          <button type="button" class="btn-sec largo" id="xExcluir" data-acao="excluir-fixo" hidden>Excluir de vez (some do histórico)</button>
+          <button type="button" class="btn-sec largo" id="xCancelar" data-acao="limpar-fixo" hidden>Cancelar edição</button>
+        </div>
+        <div id="xLista" class="lista" data-stagger></div>
+
+        <div class="e-card form" id="cartoes">
+          <h3>💳 Cartões de crédito</h3>
+          <p class="e-suave nota">Comprou antes do fechamento, entra na fatura do mês. No dia do fechamento ou depois, vai para a do mês seguinte.</p>
+          <label for="cNome">CARTÃO</label>
+          <div class="sug">
+            <input id="cNome" class="e-campo" maxlength="40" placeholder="Ex.: Itaú Platinum" autocomplete="off" autocorrect="off" data-sug="cartaoC">
+            <div class="sugbox" id="sug-cartaoC"></div>
+          </div>
+          <div class="row2">
+            <div><label for="cFech">FECHA NO DIA</label><select id="cFech" class="e-campo"></select></div>
+            <div><label for="cVenc">VENCE NO DIA</label><select id="cVenc" class="e-campo"></select></div>
+          </div>
+          <button type="button" class="e-btn largo" id="cSalvar" data-acao="salvar-cartao">Salvar datas do cartão</button>
+          <div id="cLista"></div>
+        </div>
+      </div>
+
+      <!-- PAINEL -->
+      <div class="aba" id="a-painel">
+        <div class="mes">
+          <button type="button" class="btn-ico" data-acao="mes" data-qual="painel" data-d="-1" aria-label="Mês anterior">‹</button>
+          <b id="pMes"></b>
+          <button type="button" class="btn-ico" data-acao="mes" data-qual="painel" data-d="1" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="chips" id="pQuem"></div>
+        <div id="pConteudo" data-stagger></div>
+      </div>
+    </main>
+
+    <nav class="e-nav m-nav-pilula barra" id="nav" aria-label="Seções">
+      <button type="button" class="on" aria-current="page" data-aba="lancar"><span class="ico" aria-hidden="true">➕</span><span>Lançar</span></button>
+      <button type="button" data-aba="lista"><span class="ico" aria-hidden="true">📋</span><span>Gastos</span></button>
+      <button type="button" data-aba="fixos"><span class="ico" aria-hidden="true">🔁</span><span>Fixos</span></button>
+      <button type="button" data-aba="painel"><span class="ico" aria-hidden="true">📊</span><span>Painel</span></button>
+    </nav>
+  </section>
+</div>
+
+<!-- Folha "Mais" -->
+<div class="m-sheet folha" id="folhaMais" role="dialog" aria-label="Mais opções">
+  <div class="m-sheet-alca"></div>
+  <p class="e-suave" id="mUser"></p>
+  <button type="button" class="btn-sec largo" data-acao="exportar">⬇️ Exportar para Excel (CSV)</button>
+  <a class="btn-sec largo" href="privacidade.html">🔒 Privacidade e seus dados</a>
+  <button type="button" class="btn-sec largo" data-acao="sair">Sair da conta</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="motion.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

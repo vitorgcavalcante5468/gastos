@@ -1,0 +1,17 @@
+{
+  "name": "Nossos Gastos",
+  "short_name": "Gastos",
+  "description": "Controle de gastos do Vitor e da Vitória",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ff3d7f",
+  "theme_color": "#ff3d7f",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
