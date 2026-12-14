@@ -120,13 +120,15 @@ async function esqueci() {
   msgLogin('Se esse e-mail tiver senha, chegou um link para criar uma nova (olhe o spam).', true);
 }
 
-onAuthStateChanged(auth, (u) => {
+onAuthStateChanged(auth, async (u) => {
   pararEscuta();
   S.user = u;
   if (!u) { mostraTela('t-login'); return; }
   const email = (u.email || '').toLowerCase();
   if (!USUARIOS[email]) { signOut(auth); msgLogin('Este app é só do Vitor e da Vitória.'); return; }
   if (!u.emailVerified) { $('vEmail').textContent = u.email; mostraTela('t-verificar'); return; }
+  // O "passe" do login pode ter sido emitido antes de confirmar o e-mail: renova para o banco liberar
+  try { const t = await u.getIdTokenResult(); if (!t.claims.email_verified) await u.getIdToken(true); } catch (e) {}
   S.nome = USUARIOS[email];
   $('mUser').textContent = 'Conectado como ' + S.nome + ' (' + email + ')';
   iniciarApp();
@@ -140,8 +142,13 @@ function escutar(nome, aoMudar) {
     aoMudar(snap.docs.map((d) => Object.assign({ id: d.id, _pend: d.metadata.hasPendingWrites }, d.data())));
     S.carregado[nome] = true;
     atualizaSync();
-  }, (err) => {
+  }, async (err) => {
     console.error(err);
+    // Sem permissão: renova o passe do login uma vez e tenta de novo sozinho
+    if (err && err.code === 'permission-denied' && !S.renovou && auth.currentUser) {
+      S.renovou = true;
+      try { await reload(auth.currentUser); await auth.currentUser.getIdToken(true); pararEscuta(); iniciarApp(); return; } catch (e) {}
+    }
     toast(err && err.code === 'permission-denied' ? 'Sem permissão. Saia e entre de novo.' : 'Erro ao ler os dados.', true);
   }));
 }
